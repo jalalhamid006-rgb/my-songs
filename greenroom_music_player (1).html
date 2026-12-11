@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101410">
+  <title>Greenroom — Your Music Space</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+    :root{--bg:#090c0a;--panel:#111713;--panel2:#172019;--line:#263329;--muted:#9aa79d;--text:#f4f7f4;--green:#b7f36b;--green2:#8ed84d}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 75% -10%,#253a27 0,transparent 35%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;padding-bottom:112px}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .app{display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px;max-width:1500px;margin:auto;padding:18px}
+    .sidebar,.main-panel{background:rgba(17,23,19,.94);border:1px solid var(--line);border-radius:20px}
+    .sidebar{padding:25px 17px;height:calc(100vh - 36px);position:sticky;top:18px;display:flex;flex-direction:column}
+    .brand{display:flex;align-items:center;gap:11px;font:700 22px 'Space Grotesk',sans-serif;letter-spacing:-1px;padding:3px 8px 30px}
+    .brand-mark{width:35px;height:35px;border-radius:12px;background:var(--green);display:grid;place-items:center;color:#15200e;font-size:20px}
+    .nav-label{font-size:10px;color:#718075;letter-spacing:1.7px;font-weight:800;padding:0 10px 10px}
+    .nav{display:grid;gap:5px;margin-bottom:28px}
+    .nav button{border:0;background:transparent;color:var(--muted);padding:12px 11px;border-radius:11px;text-align:left;display:flex;align-items:center;gap:12px;font-weight:600}
+    .nav button.active,.nav button:hover{background:#202b22;color:var(--green)}
+    .nav-icon{width:19px;text-align:center;font-size:17px}
+    .side-note{margin-top:auto;padding:15px;border:1px solid #354638;border-radius:15px;background:linear-gradient(145deg,#1d2c20,#121a14)}
+    .side-note strong{display:block;font-size:13px;margin-bottom:6px}
+    .side-note p{font-size:11px;line-height:1.5;color:var(--muted);margin:0}
+    .main-panel{padding:25px 28px;min-height:calc(100vh - 36px);overflow:hidden}
+    .topbar{display:flex;align-items:center;gap:16px;justify-content:space-between;margin-bottom:28px}
+    .arrows{display:flex;gap:8px}
+    .circle-btn{width:35px;height:35px;border-radius:50%;border:1px solid var(--line);background:#1b241d;color:#dce5dd;font-size:17px}
+    .search{flex:1;max-width:410px;position:relative}
+    .search span{position:absolute;left:15px;top:10px;color:#91a095}
+    .search input{width:100%;background:#202a22;border:1px solid transparent;border-radius:22px;padding:11px 16px 11px 42px;color:white;outline:none}
+    .search input:focus{border-color:#688c4e}
+    .profile{background:#202a22;border:1px solid var(--line);border-radius:22px;padding:7px 12px 7px 7px;display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700}
+    .avatar{width:27px;height:27px;border-radius:50%;background:linear-gradient(135deg,#d6f49a,#5e8e47);display:grid;place-items:center;color:#14200e}
+    .hero{position:relative;overflow:hidden;border-radius:19px;min-height:230px;padding:28px 32px;background:linear-gradient(100deg,#263c2a 0%,#1b2c20 52%,#17251b 100%);display:flex;align-items:center;margin-bottom:32px}
+    .hero:after{content:"♫";position:absolute;right:9%;top:-60px;font:250px Georgia;color:#d5ffac;opacity:.08;transform:rotate(13deg)}
+    .eyebrow{font-size:10px;letter-spacing:2px;color:var(--green);font-weight:800}
+    .hero h1{font:700 clamp(30px,4vw,47px)/1.05 'Space Grotesk',sans-serif;letter-spacing:-2px;margin:12px 0}
+    .hero p{color:#c0cec2;max-width:420px;font-size:13px;line-height:1.6;margin:0 0 19px}
+    .primary{background:var(--green);color:#17200f;border:0;border-radius:22px;padding:11px 20px;font-weight:800;font-size:12px}
+    .primary:hover{background:#d0ff9b;transform:translateY(-1px)}
+    .section-head{display:flex;justify-content:space-between;align-items:end;margin:0 0 15px}
+    .section-head h2{font:700 21px 'Space Grotesk',sans-serif;margin:0;letter-spacing:-.5px}
+    .section-head small{color:var(--muted);font-size:11px}
+    .quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:32px}
+    .quick-card{border:1px solid var(--line);border-radius:14px;background:#1a241d;overflow:hidden;display:flex;align-items:center;gap:12px;min-width:0;transition:.2s}
+    .quick-card:hover{background:#263328;transform:translateY(-2px)}
+    .quick-card img{width:62px;height:62px;object-fit:cover}
+    .quick-card strong{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:7px}
+    .quick-card span{font-size:10px;color:var(--muted)}
+    .mix-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:32px}
+    .mix-card{background:#151d17;border:1px solid var(--line);border-radius:15px;padding:11px;transition:.2s;cursor:pointer}
+    .mix-card:hover{background:#202b22;transform:translateY(-3px)}
+    .cover{width:100%;aspect-ratio:1;border-radius:10px;object-fit:cover;display:block;margin-bottom:12px}
+    .mix-card strong{font-size:12px;display:block;margin-bottom:5px}
+    .mix-card p{font-size:10px;line-height:1.45;color:var(--muted);margin:0}
+    .table-wrap{overflow-x:auto}
+    table{border-collapse:collapse;width:100%;min-width:520px}
+    th{text-align:left;color:#78877c;font-size:9px;letter-spacing:1.3px;font-weight:800;padding:0 10px 11px;border-bottom:1px solid var(--line)}
+    td{padding:9px 10px;border-bottom:1px solid #202a22;font-size:12px;color:#dce4dd}
+    tr.track-row{cursor:pointer}
+    tr.track-row:hover,tr.track-row.selected{background:#1b271e}
+    .song-cell{display:flex;align-items:center;gap:11px;min-width:180px}
+    .song-cell img{width:39px;height:39px;border-radius:7px;object-fit:cover}
+    .song-cell strong{display:block;font-size:11px;color:#f3f6f3}
+    .song-cell small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+    .play-small{border:0;background:transparent;color:var(--green);font-size:16px;width:23px}
+    .like-btn{border:0;background:transparent;color:#7d8c80;font-size:16px}
+    .like-btn.liked{color:var(--green)}
+    .empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+    .player{position:fixed;z-index:5;bottom:0;left:0;right:0;background:rgba(12,17,13,.96);backdrop-filter:blur(18px);border-top:1px solid #2b382e;padding:13px 24px;display:grid;grid-template-columns:1fr 1.4fr 1fr;align-items:center;gap:20px}
+    .now-playing{display:flex;align-items:center;gap:11px;min-width:0}
+    .now-playing img{width:48px;height:48px;border-radius:8px;object-fit:cover}
+    .now-playing strong{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .now-playing small{font-size:10px;color:var(--muted)}
+    .player-center{display:grid;gap:8px;max-width:520px;width:100%;justify-self:center}
+    .controls{display:flex;justify-content:center;align-items:center;gap:17px}
+    .control{border:0;background:transparent;color:#a9b5ac;font-size:15px}
+    .control:hover,.control.on{color:var(--green)}
+    .play-main{width:34px;height:34px;border-radius:50%;border:0;background:var(--green);color:#14200e;font-size:15px;font-weight:900}
+    .timeline{display:flex;align-items:center;gap:9px;color:#8d9a90;font-size:9px}
+    input[type=range]{accent-color:var(--green);cursor:pointer}
+    #progress{width:100%;height:4px}
+    .volume{display:flex;justify-content:flex-end;align-items:center;gap:10px;color:#9ba89e;font-size:14px}
+    #volume{width:90px}
+    .toast{position:fixed;bottom:105px;left:50%;transform:translateX(-50%);background:#263629;color:#eaf5e8;padding:10px 16px;border:1px solid #506b4c;border-radius:20px;font-size:11px;opacity:0;pointer-events:none;transition:.2s}
+    .toast.show{opacity:1}
+    @media(max-width:1000px){.quick-grid,.mix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app{grid-template-columns:190px 1fr}.sidebar{padding:20px 12px}}
+    @media(max-width:700px){.app{display:block;padding:9px}.sidebar{height:auto;position:static;margin-bottom:10px;padding:10px 13px}.brand{padding:3px 4px 10px}.nav-label,.side-note{display:none}.nav{display:flex;gap:5px;margin:0;overflow:auto}.nav button{white-space:nowrap;padding:9px;font-size:11px}.main-panel{padding:17px 14px;min-height:0}.topbar{gap:8px}.arrows{display:none}.search{max-width:none}.profile{display:none}.hero{padding:22px;min-height:210px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mix-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.player{grid-template-columns:1fr auto;padding:10px 12px;gap:8px}.player-center{grid-column:1/3;grid-row:2;max-width:none}.now-playing{grid-column:1;grid-row:1}.volume{grid-column:2;grid-row:1}#volume{width:55px}.now-playing img{width:39px;height:39px}.controls{gap:14px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">♫</div>greenroom</div>
+    <div class="nav-label">MENU</div>
+    <nav class="nav">
+      <button class="active" data-nav="home"><span class="nav-icon">⌂</span> Home</button>
+      <button data-nav="discover"><span class="nav-icon">⌕</span> Discover</button>
+      <button data-nav="liked"><span class="nav-icon">♡</span> Liked songs</button>
+    </nav>
+    <div class="nav-label">YOUR COLLECTION</div>
+    <nav class="nav">
+      <button data-filter="all"><span class="nav-icon">▤</span> All tracks</button>
+      <button data-filter="Grunge"><span class="nav-icon">▧</span> Grunge / Nirvana</button>
+      <button data-filter="Japanese"><span class="nav-icon">🌸</span> Japanese mix</button>
+      <button data-filter="Western"><span class="nav-icon">✦</span> Western mix</button>
+      <button data-filter="Hip-Hop"><span class="nav-icon">▣</span> Hip-hop / N.W.A</button>
+    </nav>
+    <div class="side-note"><strong>Your sound, your space.</strong><p>A little grunge, a little city pop, classic hip-hop and everything in between.</p></div>
+  </aside>
+
+  <main class="main-panel">
+    <header class="topbar">
+      <div class="arrows"><button class="circle-btn" aria-label="Back">‹</button><button class="circle-btn" aria-label="Forward">›</button></div>
+      <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search songs, artists..."></label>
+      <div class="profile"><div class="avatar">G</div> Guest listener</div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">YOUR PERSONAL MUSIC UNIVERSE</div>
+        <h1>Find your<br>frequency.</h1>
+        <p>From Seattle grunge to Japanese city pop, golden-era hip-hop and modern western sounds. Press play and make it yours.</p>
+        <button class="primary" id="play-all">▶ &nbsp; Play your mix</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>Jump back in</h2><small>YOUR COLLECTION</small></div>
+      <div class="quick-grid" id="quick-grid"></div>
+    </section>
+    <section>
+      <div class="section-head"><h2>Made for your mood</h2><small>CURATED MIXES</small></div>
+      <div class="mix-grid">
+        <article class="mix-card" data-mix="Grunge"><img class="cover" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=500&h=500&fit=crop" alt="Moody landscape"><strong>Seattle rain</strong><p>Raw guitars, loud feelings and 90s grunge.</p></article>
+        <article class="mix-card" data-mix="Japanese"><img class="cover" src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=500&h=500&fit=crop" alt="Japanese city at night"><strong>Tokyo after dark</strong><p>City pop, J-pop and late-night energy.</p></article>
+        <article class="mix-card" data-mix="Western"><img class="cover" src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=500&h=500&fit=crop" alt="Night sky"><strong>Western rotation</strong><p>Indie, alternative and modern classics.</p></article>
+        <article class="mix-card" data-mix="Hip-Hop"><img class="cover" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=500&h=500&fit=crop" alt="Concert stage"><strong>West Coast roots</strong><p>Classic hip-hop and the N.W.A era.</p></article>
+      </div>
+    </section>
+    <section>
+      <div class="section-head"><h2 id="track-heading">All tracks</h2><small id="track-count"></small></div>
+      <div class="table-wrap">
+        <table><thead><tr><th># / TITLE</th><th>COLLECTION</th><th>TIME</th><th></th></tr></thead><tbody id="track-list"></tbody></table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="player">
+  <div class="now-playing">
+    <img id="player-art" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=100&h=100&fit=crop" alt="Album art">
+    <div style="min-width:0"><strong id="player-title">Choose a track</strong><small id="player-artist">Your music is waiting</small></div>
+    <button class="like-btn" id="player-like" title="Like song">♡</button>
+  </div>
+  <div class="player-center">
+    <div class="controls">
+      <button class="control" id="shuffle" title="Shuffle">⤨</button>
+      <button class="control" id="previous" title="Previous">|◀</button>
+      <button class="play-main" id="toggle-play" title="Play">▶</button>
+      <button class="control" id="next" title="Next">▶|</button>
+      <button class="control" id="repeat" title="Repeat">↻</button>
+    </div>
+    <div class="timeline"><span id="current-time">0:00</span><input id="progress" type="range" min="0" max="100" value="0"><span id="duration">0:00</span></div>
+  </div>
+  <div class="volume"><span>♫</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.75"></div>
+</footer>
+<div class="toast" id="toast"></div>
+<audio id="audio"></audio>
+
+<script>
+  // Put your legally obtained MP3 files in a folder named "music".
+  // The file names below should match your files exactly.
+  const tracks = [
+    {title:"Smells Like Teen Spirit",artist:"Nirvana",group:"Grunge",duration:"5:01",file:"music/smells-like-teen-spirit.mp3",art:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=160&h=160&fit=crop"},
+    {title:"Come As You Are",artist:"Nirvana",group:"Grunge",duration:"3:39",file:"music/come-as-you-are.mp3",art:"https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=160&h=160&fit=crop"},
+    {title:"Lithium",artist:"Nirvana",group:"Grunge",duration:"4:17",file:"music/lithium.mp3",art:"https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=160&h=160&fit=crop"},
+    {title:"Plastic Love",artist:"Mariya Takeuchi",group:"Japanese",duration:"4:53",file:"music/plastic-love.mp3",art:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=160&h=160&fit=crop"},
+    {title:"夜に駆ける (Yoru ni Kakeru)",artist:"YOASOBI",group:"Japanese",duration:"4:21",file:"music/yoru-ni-kakeru.mp3",art:"https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=160&h=160&fit=crop"},
+    {title:"踊り子 (Odoriko)",artist:"Vaundy",group:"Japanese",duration:"3:50",file:"music/odoriko.mp3",art:"https://images.unsplash.com/photo-1528164344705-47542687000d?w=160&h=160&fit=crop"},
+    {title:"Do I Wanna Know?",artist:"Arctic Monkeys",group:"Western",duration:"4:32",file:"music/do-i-wanna-know.mp3",art:"https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=160&h=160&fit=crop"},
+    {title:"Blinding Lights",artist:"The Weeknd",group:"Western",duration:"3:20",file:"music/blinding-lights.mp3",art:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=160&h=160&fit=crop"},
+    {title:"505",artist:"Arctic Monkeys",group:"Western",duration:"4:13",file:"music/505.mp3",art:"https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=160&h=160&fit=crop"},
+    {title:"Straight Outta Compton",artist:"N.W.A",group:"Hip-Hop",duration:"4:18",file:"music/straight-outta-compton.mp3",art:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=160&h=160&fit=crop"},
+    {title:"Express Yourself",artist:"N.W.A",group:"Hip-Hop",duration:"4:25",file:"music/express-yourself.mp3",art:"https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=160&h=160&fit=crop"}
+  ];
+
+  const audio = document.getElementById('audio');
+  const list = document.getElementById('track-list');
+  const search = document.getElementById('search');
+  let current = -1, currentFilter = 'all', isShuffle = false, isRepeat = false;
+  const liked = new Set();
+
+  const $ = id => document.getElementById(id);
+  const toast = message => {
+    $('toast').textContent = message; $('toast').classList.add('show');
+    clearTimeout(toast.timer); toast.timer = setTimeout(()=>$('toast').classList.remove('show'),2300);
+  };
+  const time = seconds => {
+    if (!Number.isFinite(seconds)) return '0:00';
+    return `${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`;
+  };
+
+  function visibleTracks(){
+    const query = search.value.trim().toLowerCase();
+    return tracks.map((track,index)=>({...track,index})).filter(t=>{
+      const filterMatch = currentFilter==='all' || (currentFilter==='liked' ? liked.has(t.index) : t.group===currentFilter);
+      const queryMatch = `${t.title} ${t.artist} ${t.group}`.toLowerCase().includes(query);
+      return filterMatch && queryMatch;
+    });
+  }
+  function render(){
+    const shown = visibleTracks();
+    $('track-heading').textContent = currentFilter==='all'?'All tracks':currentFilter==='liked'?'Liked songs':currentFilter;
+    $('track-count').textContent = `${shown.length} TRACK${shown.length===1?'':'S'}`;
+    list.innerHTML = shown.length ? shown.map((t,i)=>`
+      <tr class="track-row ${current===t.index?'selected':''}" data-index="${t.index}">
+        <td><div class="song-cell"><button class="play-small" data-play="${t.index}">${current===t.index && !audio.paused?'Ⅱ':'▶'}</button><img src="${t.art}" alt=""><div><strong>${t.title}</strong><small>${t.artist}</small></div></div></td>
+        <td>${t.group}</td><td>${t.duration}</td>
+        <td><button class="like-btn ${liked.has(t.index)?'liked':''}" data-like="${t.index}">${liked.has(t.index)?'♥':'♡'}</button></td>
+      </tr>`).join('') : '<tr><td colspan="4" class="empty">No tracks found. Try another search or collection.</td></tr>';
+    $('quick-grid').innerHTML = tracks.slice(0,4).map((t,i)=>`
+      <div class="quick-card" data-quick="${i}"><img src="${t.art}" alt=""><div><strong>${t.title}</strong><span>${t.artist}</span></div></div>`).join('');
+  }
+  function updatePlayer(){
+    if(current<0)return;
+    const t=tracks[current];
+    $('player-art').src=t.art; $('player-title').textContent=t.title; $('player-artist').textContent=t.artist;
+    $('player-like').textContent=liked.has(current)?'♥':'♡';
+    $('player-like').classList.toggle('liked',liked.has(current));
+    render();
+  }
+  function playTrack(index){
+    current=index; audio.src=tracks[index].file; updatePlayer();
+    audio.play().then(()=>{$('toggle-play').textContent='Ⅱ';render();}).catch(()=>{
+      $('toggle-play').textContent='▶';
+      toast(`Add "${tracks[index].file}" to your project to play this track.`);
+    });
+  }
+  function togglePlay(){
+    if(current<0){playTrack(0);return;}
+    if(audio.paused){audio.play().then(()=>$('toggle-play').textContent='Ⅱ').catch(()=>toast('Check that your MP3 file is in the music folder.'));}
+    else{audio.pause();$('toggle-play').textContent='▶';}
+    render();
+  }
+  function nextTrack(){
+    if(!tracks.length)return;
+    let next=isShuffle?Math.floor(Math.random()*tracks.length):(current+1)%tracks.length;
+    playTrack(next);
+  }
+  function previousTrack(){if(current<0){playTrack(0);return;} if(audio.currentTime>3){audio.currentTime=0;return;} playTrack((current-1+tracks.length)%tracks.length);}
+  function setFilter(filter){currentFilter=filter;render();}
+
+  list.addEventListener('click',e=>{
+    const play=e.target.closest('[data-play]'), like=e.target.closest('[data-like]'), row=e.target.closest('[data-index]');
+    if(like){const i=Number(like.dataset.like);liked.has(i)?liked.delete(i):liked.add(i);render();updatePlayer();return;}
+    if(play){const i=Number(play.dataset.play);i===current?togglePlay():playTrack(i);return;}
+    if(row)playTrack(Number(row.dataset.index));
+  });
+  $('quick-grid').addEventListener('click',e=>{const card=e.target.closest('[data-quick]');if(card)playTrack(Number(card.dataset.quick));});
+  document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));
+  document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('[data-nav]').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+    if(b.dataset.nav==='liked')setFilter('liked'); else if(b.dataset.nav==='home'||b.dataset.nav==='discover')setFilter('all');
+    if(b.dataset.nav==='discover')search.focus();
+  }));
+  document.querySelectorAll('[data-mix]').forEach(card=>card.addEventListener('click',()=>setFilter(card.dataset.mix)));
+  search.addEventListener('input',render);
+  $('play-all').addEventListener('click',()=>playTrack(0));
+  $('toggle-play').addEventListener('click',togglePlay);
+  $('next').addEventListener('click',nextTrack);
+  $('previous').addEventListener('click',previousTrack);
+  $('shuffle').addEventListener('click',()=>{isShuffle=!isShuffle;$('shuffle').classList.toggle('on',isShuffle);toast(isShuffle?'Shuffle is on':'Shuffle is off');});
+  $('repeat').addEventListener('click',()=>{isRepeat=!isRepeat;$('repeat').classList.toggle('on',isRepeat);toast(isRepeat?'Repeat current track is on':'Repeat is off');});
+  $('player-like').addEventListener('click',()=>{if(current<0)return;liked.has(current)?liked.delete(current):liked.add(current);updatePlayer();});
+  $('volume').addEventListener('input',e=>audio.volume=Number(e.target.value));
+  audio.volume=.75;
+  audio.addEventListener('timeupdate',()=>{
+    if(!audio.duration)return;
+    $('progress').value=(audio.currentTime/audio.duration)*100;
+    $('current-time').textContent=time(audio.currentTime);$('duration').textContent=time(audio.duration);
+  });
+  $('progress').addEventListener('input',e=>{if(audio.duration)audio.currentTime=(Number(e.target.value)/100)*audio.duration;});
+  audio.addEventListener('ended',()=>{if(isRepeat)playTrack(current);else nextTrack();});
+  audio.addEventListener('error',()=>{if(current>=0)toast('Audio file not found. Add the MP3 to the music folder.');});
+  render();
+</script>
+</body>
+</html>
